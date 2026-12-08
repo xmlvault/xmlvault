@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <item sku="A"><name>Article A</name><price>10</price></item>
+  <item sku="B"><name>Article B</name><price>20</price></item>
+</catalog>

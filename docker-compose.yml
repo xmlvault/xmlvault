@@ -1,0 +1,88 @@
+# XMLVault — déploiement de référence.
+#
+# Préparation de l'hôte (groupes, dossiers, secrets) : sudo deploy/init-host.sh
+# puis : docker compose up -d
+#
+# Les utilisateurs travaillent directement dans ./work/public (groupe
+# vault-public) et ./work/secure (groupe vault-secure), localement ou via un
+# partage réseau monté sur ces dossiers. Tout le reste (dépôt, base, clé)
+# vit dans le volume « vault-data », accessible au seul compte du serveur.
+#
+# Format des fichiers : XML (data.xml + schéma XSD) par défaut. Pour des
+# diagrammes draw.io (diagramme.drawio, sans schéma), créer un fichier .env
+# à côté de celui-ci, avant le premier démarrage :
+#   XMLVAULT_FORMAT=drawio
+#   XMLVAULT_SCHEMA=
+#   XMLVAULT_SEED=/config/diagramme.drawio
+# Le format est celui du dépôt : il ne se change pas après sa création.
+#
+# Éditeur draw.io dans l'interface web (format drawio) : ajouter au .env
+#   COMPOSE_PROFILES=drawio
+#   XMLVAULT_DRAWIO_URL=https://<hôte>:8444
+# Le service « drawio » (image officielle jgraph/drawio, mode embed) sert
+# l'éditeur ; le diagramme ne passe que par le navigateur, entre l'interface
+# web et l'éditeur. Accepter une fois son certificat : https://<hôte>:8444
+
+services:
+  xmlvault:
+    build: .
+    image: xmlvault:local
+    restart: unless-stopped
+    init: true # récolte les processus git
+    ports:
+      - "8443:8443"
+    environment:
+      XMLVAULT_TLS_CERT: /run/secrets/tls_cert
+      XMLVAULT_TLS_KEY: /run/secrets/tls_key
+      XMLVAULT_FORMAT: ${XMLVAULT_FORMAT:-xml}
+      XMLVAULT_SCHEMA: ${XMLVAULT_SCHEMA-/config/schema.xsd}
+      XMLVAULT_SEED: ${XMLVAULT_SEED:-/config/data.xml}
+      XMLVAULT_BOOTSTRAP_ADMIN: admin
+      XMLVAULT_BOOTSTRAP_PASSWORD_FILE: /run/secrets/admin_password
+      # XMLVAULT_ORIGIN: https://vault.exemple.org   # recommandé : origine publique exacte
+      XMLVAULT_DRAWIO_URL: ${XMLVAULT_DRAWIO_URL:-}  # éditeur draw.io intégré (voir en tête)
+      XMLVAULT_AUTO_COMMIT: 10s                     # commit automatique après 2 min de stabilité
+      # XMLVAULT_ALLOW_PLAIN_HTTP: "true"            # seulement derrière un proxy TLS…
+      # XMLVAULT_TRUST_PROXY: "true"                 # …de confiance, qui pose X-Forwarded-For
+    volumes:
+      - vault-data:/data
+      - ./work/public:/data/work/public
+      - ./work/secure:/data/work/secure
+      - ./config:/config:ro
+    secrets:
+      - tls_cert
+      - tls_key
+      - admin_password
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 1g
+
+  drawio:
+    image: jgraph/drawio:latest
+    profiles: [drawio]
+    restart: unless-stopped
+    ports:
+      - "8444:8443" # HTTPS, certificat autosigné créé par l'image
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 1g
+
+volumes:
+  vault-data: {}
+
+secrets:
+  tls_cert:
+    file: ./secrets/tls.crt
+  tls_key:
+    file: ./secrets/tls.key
+  admin_password:
+    file: ./secrets/admin_password

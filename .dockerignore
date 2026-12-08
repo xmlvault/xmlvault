@@ -1,0 +1,9 @@
+.git
+.DS_Store
+*.test
+tmp/
+work/
+secrets/
+config/
+docs/
+.env

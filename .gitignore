@@ -1,0 +1,8 @@
+*.test
+
+# déploiement local (ne jamais committer les secrets)
+secrets/
+work/
+config/
+tmp/
+.env

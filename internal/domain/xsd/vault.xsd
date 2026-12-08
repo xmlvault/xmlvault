@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Déclarations des attributs de gestion du serveur. À importer par le schéma métier. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:xmlvault:1"
+           xmlns:vault="urn:xmlvault:1"
+           attributeFormDefault="qualified">
+  <xs:attribute name="id">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:pattern value="[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="origin">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:enumeration value="public"/>
+        <xs:enumeration value="secure"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="retained" type="xs:boolean"/>
+  <!-- références vers d'autres nœuds (format draw.io) : « nom=uuid nom=uuid » -->
+  <xs:attribute name="refs">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:pattern value="[A-Za-z_][A-Za-z0-9_.\-]*=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}( [A-Za-z_][A-Za-z0-9_.\-]*=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:attribute>
+</xs:schema>
